@@ -1,4 +1,5 @@
 import { toFunctionString } from "../index.js";
+import { CallableFuncWithReturnType } from "./to-function.types.js";
 
 /**
  * Checks whether a value is an arrow function, async or not.
@@ -26,7 +27,7 @@ import { toFunctionString } from "../index.js";
  */
 export const isArrowFunction = <T>(
     value: T
-): value is T & ((...args: unknown[]) => unknown) & { prototype: never } & object => {
+): value is CallableFuncWithReturnType<T, any, (...args: never[]) => unknown> => {
     if (typeof value !== "function") return false;
 
     const string = toFunctionString(value);

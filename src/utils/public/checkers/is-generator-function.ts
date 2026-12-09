@@ -1,4 +1,5 @@
 import { toFunctionString, isAsyncGeneratorFunction } from "../index.js";
+import { CallableFuncWithReturnType } from "./to-function.types.js";
 
 /**
  * Checks whether a value is a non-async generator function.
@@ -18,7 +19,13 @@ import { toFunctionString, isAsyncGeneratorFunction } from "../index.js";
  * @since 3.0.0-beta.0
  * @compatibleSince 3.0.0
  */
-export const isGeneratorFunction = <T>(value: T): value is T & GeneratorFunction & object => {
+export const isGeneratorFunction = <T>(
+    value: T
+): value is CallableFuncWithReturnType<
+    T,
+    Generator<any>,
+    (...args: never[]) => Generator<unknown, unknown, unknown>
+> => {
     if (typeof value !== "function") return false;
 
     return toFunctionString(value).startsWith("[Generator");

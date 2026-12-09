@@ -1,4 +1,5 @@
 import { isNativeFunction } from "../index.js";
+import { ToFunction } from "./to-function.types.js";
 
 const objHasOwnProperty = Object.prototype.hasOwnProperty;
 
@@ -23,7 +24,9 @@ const objHasOwnProperty = Object.prototype.hasOwnProperty;
  */
 export const isBoundFunction = <T>(
     value: T
-): value is T & Function & { readonly name: `bound ${string}`; prototype: never } & object => {
+): value is ToFunction<T> & {
+    readonly name: `bound ${string}`;
+} => {
     if (!isNativeFunction(value)) return false;
 
     try {

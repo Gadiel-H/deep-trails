@@ -1,4 +1,5 @@
 import { toFunctionString } from "../index.js";
+import { CallableFuncWithReturnType } from "./to-function.types.js";
 
 /**
  * Checks whether a value is an async generator function.
@@ -16,9 +17,11 @@ import { toFunctionString } from "../index.js";
  */
 export const isAsyncGeneratorFunction = <T>(
     value: T
-): value is T &
-    ((...args: unknown[]) => AsyncIterableIterator<unknown, unknown, unknown>) &
-    object => {
+): value is CallableFuncWithReturnType<
+    T,
+    AsyncIterableIterator<any>,
+    (...args: never[]) => AsyncIterableIterator<unknown, unknown, unknown>
+> => {
     if (typeof value !== "function") return false;
 
     return toFunctionString(value).startsWith("[AsyncGenerator");

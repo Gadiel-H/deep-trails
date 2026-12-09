@@ -1,4 +1,5 @@
 import { toFunctionString } from "../index.js";
+import { CallableFuncWithReturnType } from "./to-function.types.js";
 
 /**
  * Checks whether a value is an async function, excluding async generator functions.
@@ -20,7 +21,7 @@ import { toFunctionString } from "../index.js";
  */
 export const isAsyncFunction = <T>(
     value: T
-): value is T & ((...args: unknown[]) => Promise<unknown>) & object => {
+): value is CallableFuncWithReturnType<T, Promise<any>, (...args: never[]) => Promise<unknown>> => {
     if (typeof value !== "function") return false;
 
     const string = toFunctionString(value);

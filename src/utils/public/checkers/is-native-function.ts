@@ -1,4 +1,5 @@
 import { toFunctionString } from "../index.js";
+import { ToFunction } from "./to-function.types.js";
 
 /**
  * Checks whether a value is a native function.
@@ -15,7 +16,7 @@ import { toFunctionString } from "../index.js";
  * @since 3.0.0-beta.0
  * @compatibleSince 3.0.0
  */
-export const isNativeFunction = <T>(value: T): value is T & Function & object => {
+export const isNativeFunction = <T>(value: T): value is ToFunction<T> => {
     if (typeof value !== "function") return false;
 
     return toFunctionString(value).startsWith("[Native");
