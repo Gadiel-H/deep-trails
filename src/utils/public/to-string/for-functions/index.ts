@@ -48,7 +48,7 @@ const cache: WeakMap<Function, { string: string; name: string }> = new WeakMap()
  */
 export function toFunctionString(func: Function): string {
     if (typeof func !== "function") {
-        throw new TypeError(`Expected a function. Received ${typeOf(func)}.\n`);
+        throw new TypeError(`Expected a function. Received ${typeOf(func, false)}.\n`);
     }
 
     let name = "[temporal name]",

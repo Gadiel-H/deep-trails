@@ -48,7 +48,7 @@ export function toSimpleString(value: unknown): string {
         return toFunctionString(value as Function);
     }
 
-    const objType = typeOf(value);
+    const objType = typeOf(value, false);
 
     return objType in cases ? cases[objType](value) : toString.call(value);
 }

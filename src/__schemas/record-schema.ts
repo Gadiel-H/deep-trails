@@ -14,7 +14,9 @@ export const isSchema = (schema: object): schema is Schema<any> => knownSchemas.
  */
 export function recordSchema<T extends Dictionary>(schema: InputSchema<T>): Schema<T> {
     if (!isPlainObject(schema)) {
-        throw new TypeError(`Expected a plain object as schema. Received ${typeOf(schema)}\n`);
+        throw new TypeError(
+            `Expected a plain object as schema. Received ${typeOf(schema, false)}\n`
+        );
     }
 
     Object.setPrototypeOf(schema, null);
