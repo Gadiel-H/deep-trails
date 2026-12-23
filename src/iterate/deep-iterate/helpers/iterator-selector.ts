@@ -10,7 +10,7 @@ const arrayValues = Array.prototype[Symbol.iterator];
 const arrayEntries = Array.prototype.entries;
 const hasOwnProperty = Object.prototype.hasOwnProperty;
 const hasEntries = (obj: any): obj is { entries: () => LightEntriesIterator } =>
-    typeof obj.entries === "function" && !hasOwnProperty.call(obj, "entries");
+    "entries" in obj && !hasOwnProperty.call(obj, "entries") && typeof obj.entries === "function";
 
 type KeysIterator = Iterator<PropertyKey, null | undefined, never> & {
     size?: number;
@@ -52,13 +52,7 @@ export function makeIterator<T extends object>(
         keysIter.source = "ownProperties";
         keysIter.size = object.length;
     } else if (hasEntries(object)) {
-        let iter: LightEntriesIterator;
-
-        try {
-            iter = object.entries();
-        } catch {
-            return null;
-        }
+        const iter: LightEntriesIterator = object.entries();
 
         if (object instanceof Map || object instanceof Set) {
             iter.size = object.size;

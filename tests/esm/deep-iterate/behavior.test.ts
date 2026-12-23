@@ -102,6 +102,20 @@ await test("onCircular supports skip, throw, and bounded callback decisions", ()
     assert.strictEqual(callbackVisits, 2);
 });
 
+await test("propagates errors from custom entries methods", () => {
+    const entriesError = new Error("entries failed");
+    const source = Object.create({
+        entries() {
+            throw entriesError;
+        }
+    });
+
+    assert.throws(
+        () => deepIterate(source, () => {}),
+        (error) => error === entriesError
+    );
+});
+
 await test("control flags skip a subtree and finish the traversal", () => {
     const visited: unknown[] = [];
     deepIterate(
