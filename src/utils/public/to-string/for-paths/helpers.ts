@@ -17,10 +17,10 @@ export const strKeyWithDots = (key: unknown, index: number) => {
     return `[${toSimpleString(key)}]`;
 };
 
-/** @inline @internal */
+/** @inline */
 export type Notation = "mixed" | "bracket";
 
-/** @inline @internal */
+/** @inline */
 export type OptionsArgument = {
     /** The notation in which the path and/or the extra key string will be created. */
     notation?: Notation;
