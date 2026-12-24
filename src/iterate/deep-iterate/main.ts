@@ -32,7 +32,9 @@ deepIterate.options = defaultOptions;
  * @remarks
  * - Some types of objects are excluded: Date, Promise, RegExp, Error, WeakMap, WeakSet, and functions.
  * - You can handle getters and circular references with the `onGetter` and `onCircular` options.
+ * - Errors thrown by custom `entries()` methods propagate to the caller.
  * - You can get a visit log by changing the `visitLogType` option.
+ * - Traversal is recursive, so very deeply nested structures may exhaust the call stack.
  *
  * **Type parameters**:
  * - **P**: Parent objects.
@@ -50,8 +52,11 @@ deepIterate.options = defaultOptions;
  *
  * @example
  * // Print visited nodes
+ * import { deepIterate } from "deep-trails";
+ * import { toSimpleString } from "deep-trails/utils";
+ *
  * deepIterate(
- *     { a: { b: { c: [ "d", "f", "g" ] } } },
+ *     { a: { b: { c: ["d", "f", "g"] } } },
  *     ({ path, value }) => {
  *         console.log(path, "=", toSimpleString(value));
  *     },
@@ -60,21 +65,35 @@ deepIterate.options = defaultOptions;
  *
  * @example
  * // Iterate selectively
- * deepIterate(obj, ({ value, path }, parent, ctrl) => {
+ * import { deepIterate } from "deep-trails";
+ *
+ * const obj = {
+ *     nested: { skip: true },
+ *     collection: new Map([["key", { value: 1 }]]),
+ *     stopHere: true,
+ *     afterStop: { skipped: true }
+ * };
+ *
+ * deepIterate(obj, ({ path, key, value }, _parent, ctrl) => {
  *     ctrl.skipNode = !(value instanceof Map);
- *     ctrl.stopParent = parent.visits > 1;
+ *     ctrl.stopParent = key === "stopHere";
  *
  *     console.log({ path, value });
  * });
  *
  * @example
  * // Normalize values
- * deepIterate(obj, ({ value }, _, ctrl) => {
- *     if (typeof value === "string")
- *         ctrl.setValue(value.trim().toLowerCase());
+ * import { deepIterate } from "deep-trails";
+ * import { isIntegerLike } from "deep-trails/utils";
  *
- *     else if (isIntegerLike(value))
+ * const obj = { name: " Ada ", score: "42" };
+ *
+ * deepIterate(obj, ({ value }, _parent, ctrl) => {
+ *     if (isIntegerLike(value)) {
  *         ctrl.setValue(Number(value));
+ *     } else if (typeof value === "string") {
+ *         ctrl.setValue(value.trim().toLowerCase());
+ *     }
  * });
  *
  * @since 1.0.0
