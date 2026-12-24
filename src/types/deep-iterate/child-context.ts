@@ -12,9 +12,7 @@ export type ChildValueRead<V> = {
      * The value of this child node.
      *
      * @remarks
-     * - For objects and symbols, it is a reference.
-     * - For other primitives, it is a copy.
-     * - If it is an object, mutating it will affect the source structure.
+     * - For objects it is a reference (mutating it will affect the source structure).
      * - If `options.onGetter` is a function, it can intercept this value.
      */
     value: V;
