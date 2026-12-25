@@ -10,7 +10,10 @@ const toString = Object.prototype.toString;
 /**
  * Creates a simple, readable string for any value, similar to `console.log`.
  *
- * @remarks Uses caching, and is faster with primitives and functions.
+ * @remarks
+ * - Uses {@linkcode toFunctionString} to stringify functions.
+ * - Uses caching, and is faster with primitives and functions.
+ * - Clears the cache every 5000 items.
  *
  * @param value - Value to stringify.
  * @returns String representation of the value.
