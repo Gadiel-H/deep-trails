@@ -1,173 +1,90 @@
 # Changelog
 
-> ⚠️ All beta releases may introduce breaking changes.  
-> The API is not considered stable until the beta versions are finished.
+> ⚠️ Beta releases may introduce breaking changes.
 
 For more details about a release, click on the corresponding version.
 
-## [Unreleased] - 2026-11-04
+## [v3.0.0] - 2026-12-27
+
+> Changes since [v3.0.0-beta.3](#v300-beta3---2026-03-03).
 
 ### Added
 
-- The `isAsyncGeneratorFunction()` util.
-
-- The `PropertiesIterable` interface as a replacement of `EntriesIterator` and type of `PropertiesIterator()` instances.
-
-- Support for `"first"` and `"last"` as arguments for `PropertiesIterable.peek()`.
-
-- The `PropertiesIterable.getSize()` method, which returns the current number of keys, or `undefined` after `clear()`.
-
-- The `PropertiesIterable.clear()` method, which releases captured references and leaves the iterator methods finished.
-
-- `PropertiesIterable.object` now returns `null` after `clear()` releases the iterator's internal references.
-
-- The `deepIterate()` `onGetter` option, which executes, catches, or delegates property getters encountered during property iteration. It defaults to `"catch-error"`.
-
-- The `Control.setValue()` method for changing the current value in the source object and traversal context.
+- `isAsyncGeneratorFunction()`.
+- `PropertiesIterable` to describe `PropertiesIterator()` instances.
+- `PropertiesIterable.getSize()` and `.clear()`; clearing releases captured references, leaves its methods finished, sets `.object` to `null`, and makes `getSize()` return `undefined`.
+- `"first"` and `"last"` support as argument in `PropertiesIterable.peek()`.
+- Visit-log types now accept a root type parameter to preserve context precision.
+- `deepIterate()`'s `onGetter` option to execute, catch, or handle property getters (not in `.entries()`); default: `"catch-error"`, with caught errors exposed as `getterError.cause`.
+- `Control.setValue()` to update a node in the source object and traversal context, with a result describing success or failure.
 
 ### Removed
 
-- The `useBrackets` option in `toPathString()`. Use `notation` instead.
+> All removals below are breaking changes.
 
-- The `toPathString.options` object. Use `toPathString.notation` to change the default notation.
-
-- The `isInteger()` checker. Renamed to `isIntegerLike()`.
-
-- The `checkers` object. Import the checkers from `"deep-trails/utils"` or the `utils` object.
-
-- The `ArrayIterator()` and `MethodIterator()` factories. Use native iterators instead.
-
-- The `callbackWrapper` and `maxParentVisits` options in `deepIterate()`. Use bound callbacks and the `onCircular` option instead.
-
-- The `Control.useEntry()` method. Use `setValue()` instead.
-
-- The type param `T` in `toPathString()` because it has no benefit.
-
-- The `EntriesIterator` type. Replaced by `PropertiesIterable`.
-
-- The `PropertiesIterable.size` property. Replaced by `PropertiesIterable.getSize()`.
-
-- The `PropertiesIterable.destroy()` method. Replaced by `PropertiesIterable.clear()`.
-
-- The `Snapshot` type. Replaced by `TraversalContext`.
+- The shared `toPathString.options` object and its `useBrackets` option were removed; pass `{ notation, extraKey }` per call or set `toPathString.notation`.
+- The deprecated `checkers` object, `ArrayIterator()`, and `MethodIterator()` are no longer exported.
+- `deepIterate()` no longer accepts the `callbackWrapper` option; use bound callbacks.
+- The unused `T` type parameter is removed from `toPathString()`.
+- Renamed (just different name):
+    - `isInteger()` --> `isIntegerLike()`
+    - `Control.stopParentNow` --> `.stopParent`
+    - `Control.finishNow` --> `.finish`
+    - `Snapshot` --> `TraversalContext`
+- Replaced (different name and behavior):
+    - `Options.maxParentVisits` --> `.onCircular`
+    - `Control.useEntry()` --> `.setValue()`
+    - `EntriesIterator` --> `PropertiesIterable`
+    - `PropertiesIterable.size` --> `.getSize()`
+    - `PropertiesIterable.destroy()` --> `.clear()`
 
 ### Fixed
 
-- **Breaking:** `Callback` now passes the `V` type argument to `Control`.
-  This makes `control.setValue()` require a value of type `V`.
-
-- **Breaking:** `deepIterate.options` now has a null prototype and rejects defining accessors, unknown properties, and prototype changes.
-
+- **Breaking:** `Control` now takes only the `V` type parameter (not `<K, V>`), which also determines the value accepted by `setValue()`.
+- **Breaking:** `Callback` now defaults its root type parameter to `P` instead of `any`.
+- **Breaking:** `deepIterate.options` is a protected null-prototype object that rejects accessors, unknown properties, and prototype changes.
 - **Breaking:** `toSimpleString()` now:
-    - Validates objects using `instanceof` instead of relying only on string tags.
-      If an object fails the `instanceof` check, it is stringified using `Object.prototype.toString.call()`.
+    - Validates built-ins with `instanceof`, falling back to `Object.prototype.toString.call()` for non-instances.
+    - Has an object-tags table without prototype.
+    - Escapes strings and stringifies invalid dates as `"Invalid Date"` instead of throwing.
+- **Breaking:** `isPlainObject()` and `isArrayLike()` type predicates now exclude functions; they narrow to non-function objects and to strings or array-like objects, respectively.
+- **Breaking:** `toFunctionString()` changes function-string representations and improves function, class, native, async, generator, and arrow detection. Only empty names are anonymous; unreadable names or sources and symbol names are handled safely, and async-arrow detection supports up to three nested parenthesis levels.
 
-    - Uses an object tags table without prototype.
-      This can be a breaking change if the previous behavior was required by your program.
-      This only affects the rare case where the toString tag previously matched an inherited property.
-
-    - Escapes strings instead of returning them between unescaped quotes.
-
-- **Breaking (TS only):** `isPlainObject()` now excludes extensions of `Function` and intersects with `object` instead of `Record<PropertyKey, any>`.
-
-- **Breaking (TS only):** `isArrayLike()` now excludes extensions of `Function` and intersects with `string` or an array-like object.
-
-- **Breaking:** `toFunctionString()` now uses a different function-string representation:
-    - Detects function types more accurately. See its [documentation](https://gadiel-h.github.io/deep-trails/functions/utils.toFunctionString.html) for details.
-        - Detects generator, async, and async generator functions using their constructor names and string tags.
-        - Detects classes using a regular expression instead of `string.startsWith()`.
-        - Detects native functions using a regular expression instead of `string.endsWith()`.
-
-    - Stringifies only functions with an empty name (`""`) as anonymous.
-
-    - Detects arrow functions using a regular expression instead of relying on incorrect properties.
-
-    - Detects arrow functions with up to three levels of nested parentheses; source beginning with `"("` is treated as arrow syntax.
-
-- Changed default type `R` (root) from `any` to `P` (parent) in `Callback`.
-
-- `deepIterate()` core now resets `skipKey` and `skipValue` when necessary.
-  Previously they were only reset when what each one omitted was going to be iterated.
-
-- `toSimpleString()` stringifies invalid `Date` instances as `"Invalid Date"` instead of throwing an error.
-
-- Errors thrown by a `deepIterate()` callback are now available as the `cause` of the resulting error.
-
-- `toFunctionString()` now:
-    - Validates that its input is a function before reading the `name` property.
-    - Returns a fallback representation if the function source cannot be inspected.
-    - Stringifies symbol names without throwing an error.
-    - Uses `"[TypeFunction [name error]]"` if reading the name throws an error.
-    - Checks the existence of `prototype` only as own property.
-    - Always checks the nonexistence of `prototype` as own property in arrow functions.
-
-- `isArrayLike()` returns `false` if getting the object length throws an error.
-
-- `isBoundFunction()` returns `false` if getting the function name throws an error.
-
-- `isFunction()` also supports constructor signatures in the type constraint of `T`.
+- `deepIterate()` now resets `skipKey` and `skipValue` when `skipNode` skips a node, preventing those flags from also skipping the next node.
+- When a callback throws, `deepIterate()` now throws an error whose `cause` is the original thrown value.
+- `isArrayLike()` and `isBoundFunction()` now return `false` instead of throwing when proxy or getter reads fail.
+- `isFunction()` now supports constructor signatures in its type constraint.
+- Removed the `@internal` tag from `toPathString()` helper types.
 
 ### Changed
 
-- **Breaking:** Changed default value of `typeOf.useCache` to `false`, thus affecting `typeOf()` when the second argument is not passed.
+- **Breaking:** Custom `entries()` errors now propagate from `deepIterate()`.
+- **Breaking:** `typeOf.useCache` now defaults to `false`, and `makeIterator()` uses `instanceof` for excluded built-in objects, affecting cross-realm instances and modified prototypes.
+- **Breaking:** Parent contexts and array paths are frozen at runtime.
+- **Breaking:** Callback child contexts and visit-log entries are now typed as readonly.
+- **Breaking:** The `isIntegerLike()` type predicate now excludes objects and narrows strings to \``${number}`\`.
+- **Breaking:** `isAsyncFunction()` and `isGeneratorFunction()` now exclude async generators; `isBoundFunction()` excludes functions with an own `prototype`.
+- **Breaking:** The `ParentContext` type is now split into `SubParentContext` and `RootContext`, with distinct `key` types.
+- **Breaking:** `ChildContext` now reflects `onGetter` results in its type; `ChildBaseContext`, `ChildValueRead`, and `ChildValueError` are exported.
+- **Breaking:** `TraversalContext` and `deepIterate()` now order their type parameters as `<P, K, V, R>`.
+- **Breaking:** Function-checker signatures narrow input types more precisely.
+- **Breaking:** `PropertiesIterator()` validates its arguments and requires `keysGetter` to return an array.
+- **Breaking:** `onCircular` callbacks must return `"iterate"` or `"skip"` (only `"iterate"` continues traversal); the default changed from a callback based on `maxParentVisits` to `"skip-node"`.
+- **Breaking:** `[Symbol.iterator]()` no longer resets a `PropertiesIterable`'s shared iteration state.
 
-- **Breaking:** `ParentContext` objects and array paths are now readonly at runtime.
-
-- **Breaking (TS only):** `ChildContext` is now readonly in `DeepIterate.Callback`.
-
-- **Breaking:** `VisitLogMap` and `VisitLogArray` now have readonly `ParentContext` objects.
-
-- **Breaking:** Renamed `stopParentNow` and `finishNow` `Control` flags to `stopParent` and `finish`.
-
-- **Breaking (TS only):** `isIntegerLike()` excludes objects and intersects with \``${number}`\` instead of just `string`.
-
-- **Breaking:** `isAsyncFunction()` and `isGeneratorFunction()` exclude async generator functions.
-
-- **Breaking:** `isBoundFunction()` excludes functions with `prototype` as own property.
-
-- **Breaking:** Adapted `ChildContext` to the effects of `Options.onGetter`.
-  Added the exported `ChildBaseContext`, `ChildValueRead`, and `ChildValueError` types. Getter failures are represented by `value: undefined` and `getterError` with the original error in `cause`.
-
-- **Breaking (TS only):** `ParentContext` was split into `SubParentContext` and `RootContext` to better detect each case.
-  The type of the `key` property is incompatible with previous versions.
-
-- **Breaking:** Changed the TS type parameters order for `TraversalContext`, `Callback`, and `deepIterate()` to `<P, K, V, R>`.
-
-- **Breaking:** Changed the signatures of `PropertiesIterator()`, `deepIterate()`, and all function checkers (`is*Function()`).
-
-- **Breaking:** `PropertiesIterator()` validates its arguments and throws an error when an argument is invalid.
-
-- **Breaking:** `Options.onCircular()` must return `"iterate" | "skip"` instead of `boolean | void | never`.
-  At runtime, `deepIterate()` continues only when the callback returns `"iterate"`.
-
-- **Breaking:** `makeIterator()` (internal) now identifies excluded built-in objects with `instanceof`; cross-realm instances or objects with modified prototypes may therefore be handled differently.
-
-- **Breaking:** Calling `PropertiesIterable[Symbol.iterator]()` no longer resets the shared iteration state.
-
-- `PropertiesIterable.peek()` converts its argument to `number` if it is not `"first"` or `"last"`.
-
-- `toSimpleString()` clears the cache every 5000 items.
-
-- `deepIterate()` uses lighter property iterators for supported objects and array-like values.
+- `PropertiesIterable.peek()` converts relative positions to numbers
+- `toSimpleString()` clears its cache at 5000 entries.
+- `deepIterate()` now uses lighter property iterators.
+- `typeOf()` is now always used without cache inside the library.
 
 ### Documentation
 
-- The "@since" tag is now used to indicate the version in which something was introduced to the public API.
-  The custom tag "@compatibleSince" was added to indicate the first version in which something is compatible (also considering its members if it has them) with the used version of the library.
-
-- Clarified documentation and added examples for `PropertiesIterable`, `PropertiesIterator()`, and `deepIterate()`.
-
-- Clarified and detailed documentation for `VisitLog`, `Callback`, `typeOf()`, `toPathString()`, and `toFunctionString()` and its dependent checkers (`is*Function()`).
-
-- Corrected the value description in the `VisitLogMap` type to say it is an array, not a `ParentContext` object.
-
-- Explained the objects as references instead of values in `ChildContext` and `ParentContext`.
-
-- Specified the path notation in `Options.pathType` when it is a string.
-
-- Minor fixes and clarifications in `VisitLogMap` and `Options.pathType`, `ChildContext` and `ParentContext`.
+- Public API documentation now consistently uses `@since` and `@compatibleSince`.
+- Added and clarified examples and member descriptions across `deepIterate`, `PropertiesIterator`, `PropertiesIterable`, contexts, visit logs, and string/type utilities.
 
 ## [v3.0.0-beta.3] - 2026-03-03
+
+> Changes since [v3.0.0-beta.2](#v300-beta2---2026-01-12).
 
 ### Added
 
@@ -235,6 +152,8 @@ These functions and options will be removed in v3.0.0
 
 ## [v3.0.0-beta.2] - 2026-01-12
 
+> Changes since [v3.0.0-beta.1](#v300-beta1---2025-12-15).
+
 ### Changed
 
 - The `size` getter in iterators created by `MethodIterator` now detects
@@ -259,11 +178,15 @@ These functions and options will be removed in v3.0.0
 
 ## [v3.0.0-beta.1] - 2025-12-15
 
+> Changes since [v3.0.0-beta.0](#v300-beta0---2025-12-08).
+
 ### Changed
 
 - The functions in `utils.checkers` are now available directly from `utils` and "deep-trails/utils". `utils.checkers` is still available, but will be removed in stable version 3.0.0.
 
 ## [v3.0.0-beta.0] - 2025-12-08
+
+> Changes since [v2.0.0](#v200---2025-04-22).
 
 ### Added
 
@@ -283,7 +206,7 @@ These functions and options will be removed in v3.0.0
         - `function()` --> `isFunction()`
         - `any_object()` --> `isObject()`
         - `plain_object()` --> `isPlainObject()`
-        - The other checker functions have beeen removed.
+        - The other checker functions have been removed.
     - `stringifySimple()` --> `utils.toSimpleString()`
     - `stringifyPath()` --> `utils.toPathString()`
     - `defaultSettings` --> `deepIterate.options`
@@ -314,6 +237,8 @@ These functions and options will be removed in v3.0.0
 
 ## [v2.0.0] - 2025-04-22
 
+> Changes since [v1.0.0](#v100---2025-04-16).
+
 ### Added
 
 - New type-checking functions added to `is`.
@@ -330,7 +255,7 @@ These functions and options will be removed in v3.0.0
 
 **First public version of deep-trails.**
 
-[Unreleased]: https://github.com/Gadiel-H/deep-trails/compare/v3.0.0-beta.3...HEAD
+[v3.0.0]: https://github.com/Gadiel-H/deep-trails/releases/tag/v3.0.0
 [v3.0.0-beta.3]: https://github.com/Gadiel-H/deep-trails/releases/tag/v3.0.0-beta.3
 [v3.0.0-beta.2]: https://github.com/Gadiel-H/deep-trails/releases/tag/v3.0.0-beta.2
 [v3.0.0-beta.1]: https://github.com/Gadiel-H/deep-trails/releases/tag/v3.0.0-beta.1
