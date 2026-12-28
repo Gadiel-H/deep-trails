@@ -1,7 +1,8 @@
+// @ts-check
 "use strict";
 
-import { deepIterate, utils } from "deep-trails";
-const { toSimpleString, toPathString } = utils;
+import { deepIterate } from "deep-trails";
+import { toSimpleString, toPathString, isNoFnObject } from "deep-trails/utils";
 
 const data = {
     config: {
@@ -11,6 +12,7 @@ const data = {
 
         flags: ["safe", { name: "debug", enabled: true }],
 
+        // @ts-ignore
         options: new Map([
             ["logLevel", "verbose"],
 
@@ -24,10 +26,12 @@ const data = {
         timestamp: new Date(),
 
         valid: true
-    }
+    },
+
+    circular: {}
 };
 
-data.strangeNode = data;
+data.circular = data;
 
 let calls = 0;
 console.log(toSimpleString(data));
@@ -41,8 +45,17 @@ deepIterate(
         const { key, depth, index } = child;
         let value = child.value;
 
+        const ident = "    ".repeat(depth);
+        const keyStr = toPathString([key]);
+
         // The log of visited parent nodes
         const { visitLog: log } = this;
+
+        if (!(log instanceof Map)) {
+            console.error("Expected a Map instance as visit log, but got", log);
+            control.finish = true;
+            return;
+        }
 
         // ===== Controling the traverse =====
         {
@@ -57,7 +70,15 @@ deepIterate(
 
             // Mutating the parent object and the child's context
             if (value instanceof Set) {
-                control.setValue(Array(value));
+                const newValue = Array.from(value);
+                const result = control.setValue(newValue);
+
+                if (!result.ok) {
+                    console.error(`\n${ident}FAILED TO CHANGE: ${result.errorCode}`);
+                } else {
+                    console.log(`\n${ident}VALUE CHANGED FOR ${keyStr}`);
+                    value = newValue;
+                }
             }
         }
 
@@ -65,16 +86,13 @@ deepIterate(
         if (depth >= 4) {
             const _parent = child.parentValue;
             const grandparent = parent.parentValue;
-            const greatGrandparent = log.get(grandparent).at(-1).parentValue;
-            const greatGreatGrandparent = log.get(greatGrandparent).at(-1).parentValue;
+            const greatGrandparent = log.get(grandparent || {})?.at(-1)?.parentValue;
+            const greatGreatGrandparent = log.get(greatGrandparent || {})?.at(-1)?.parentValue;
         }
 
-        const ident = "    ".repeat(depth);
-        const keyStr = toPathString([key]);
-
         // Checking circular references
-        if (log.has(value)) {
-            const { path, visits } = log.get(value).at(-1);
+        if (isNoFnObject(value) && log.has(value)) {
+            const { path, visits } = log.get(value)?.at(-1) || {};
             console.log(`\n${ident}# CIRCULAR REFERENCE ${visits} TO ${path || "THE ROOT"}`);
         }
 
